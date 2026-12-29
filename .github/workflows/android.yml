@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # to put the result on the android-build branch
 
 jobs:
   build:
@@ -37,10 +37,12 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: ./tests/android.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: kifna-android
-          path: |
-            shots
-            android/app/build/outputs/apk/release/*.apk
+      # the unsigned app and the emulator pictures, always just the newest ones
+      - if: always()
+        run: |
+          mkdir out && cp -r shots out/ || true
+          cp android/app/build/outputs/apk/release/*.apk out/kifna-unsigned.apk || true
+          echo "$GITHUB_SHA" > out/built-from.txt
+          cd out && git init -q -b android-build && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Build of $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" android-build

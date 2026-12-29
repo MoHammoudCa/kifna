@@ -19,7 +19,7 @@ export function fakeSheet() {
   const world = {
     console: { log: (t) => log.push(t), error() {} },
     SpreadsheetApp: { flush() {}, getActiveSpreadsheet: () => ({ getSheetByName: () => (grid ? sheet : null), insertSheet: () => { grid = []; return sheet } }) },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props.get(k) ?? null, setProperty: (k, v) => props.set(k, v) }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props.get(k) ?? null, setProperty: (k, v) => props.set(k, v), deleteProperty: (k) => props.delete(k) }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     Utilities: { DigestAlgorithm: {}, getUuid: randomUUID, computeDigest: (_, t) => [...new Int8Array(createHash('sha256').update(t).digest())] },
     ContentService: { MimeType: {}, createTextOutput: (text) => ({ text, setMimeType() { return this } }) },
@@ -27,5 +27,5 @@ export function fakeSheet() {
   vm.createContext(world)
   vm.runInContext(readFileSync(new URL('../google/Code.gs', import.meta.url), 'utf8'), world)
   const raw = (body) => JSON.parse(world.doPost({ postData: { contents: JSON.stringify(body) } }).text)
-  return { raw, setup: () => { log.length = 0; world.setup(); return Object.fromEntries(log.map((l) => l.split(': '))) }, props, rows: () => grid.slice(1) }
+  return { raw, setup: () => { log.length = 0; world.setup(); return log[0] }, props, rows: () => grid.slice(1) }
 }

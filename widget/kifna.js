@@ -1,11 +1,11 @@
 // Kifna: both moods on an iPhone home screen. Runs in the free Scriptable app.
 //
 // 1. In Scriptable, tap + and paste this whole file. Name it Kifna.
-// 2. Run it once. It asks for your key and keeps it in the iPhone's Keychain.
+// 2. Run it once. It asks who you are and for the password, and keeps them in the iPhone's Keychain.
 // 3. Hold the home screen, add a Scriptable widget (small or medium), then hold the widget,
 //    tap Edit Widget and pick Kifna as the script.
 //
-// Tapping the widget opens the page. To type a new key, run this script inside Scriptable.
+// Tapping the widget opens the page. To sign in again, run this script inside Scriptable.
 
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbxwmyhTxrioW0e2YJ08vp7XFGULgs66FRea3DFOb5IvRQDDaRYedb7VbUeYwWYVnW2OXg/exec'
 const PAGE = 'https://mohammoudca.github.io/kifna/'
@@ -17,7 +17,8 @@ const MOODS = {
 }
 const TAGS = { call: '📞 Call me', hug: '🤗 Need a hug', quiet: '🤫 Need quiet', out: "🚗 Let's go out", food: '🍟 Bring food' }
 
-const KEY = 'kifna.key'
+const PASSWORD = 'kifna.password'
+const WHO = 'kifna.who'
 const INK = new Color('#3A2430')
 const HUSH = new Color('#F3EEF1')
 const files = FileManager.local()
@@ -25,11 +26,11 @@ const folder = files.joinPath(files.documentsDirectory(), 'kifna')
 if (!files.fileExists(folder)) files.createDirectory(folder, true)
 const saved = files.joinPath(folder, 'now.json')
 
-async function ask(key) {
+async function ask(who, password) {
   const req = new Request(SHEET_URL)
   req.method = 'POST'
   req.headers = { 'Content-Type': 'text/plain;charset=utf-8' }
-  req.body = JSON.stringify({ key, action: 'now' })
+  req.body = JSON.stringify({ who, password, action: 'now' })
   req.timeoutInterval = 20
   const out = await req.loadJSON()
   if (out.error) throw new Error(out.error)
@@ -38,13 +39,13 @@ async function ask(key) {
 
 // the last answer is kept for when there's no signal; the times on it are the real ones
 async function load() {
-  if (!Keychain.contains(KEY)) return { problem: 'Open Kifna in Scriptable to type your key' }
+  if (!Keychain.contains(PASSWORD)) return { problem: 'Open Kifna in Scriptable to sign in' }
   try {
-    const now = await ask(Keychain.get(KEY))
+    const now = await ask(Keychain.get(WHO), Keychain.get(PASSWORD))
     files.writeString(saved, JSON.stringify(now))
     return now
   } catch (err) {
-    if (err.message === 'key') return { problem: 'Your key was changed. Open Kifna in Scriptable' }
+    if (['password', 'setup', 'name'].includes(err.message)) return { problem: 'The password was changed. Open Kifna in Scriptable' }
     return files.fileExists(saved) ? JSON.parse(files.readString(saved)) : { problem: 'No connection yet' }
   }
 }
@@ -147,29 +148,33 @@ async function draw(now, family) {
   return w
 }
 
-async function typeKey() {
+async function signIn() {
+  const again = Keychain.contains(PASSWORD)
+  const names = Object.keys(PEOPLE)
   const box = new Alert()
-  box.title = 'Your Kifna key'
-  box.message = Keychain.contains(KEY) ? 'This phone already has a key. Type a new one only if it was changed.' : 'Type your own key. It stays in this iPhone.'
-  box.addTextField('xxxx-xxxx-xxxx-xxxx-xxxx')
-  box.addAction('Save')
-  box.addCancelAction(Keychain.contains(KEY) ? 'Keep the old one' : 'Cancel')
-  if ((await box.presentAlert()) !== 0) return
+  box.title = 'Kifna'
+  box.message = again ? `Signed in as ${Keychain.get(WHO)}. Only type the password if it was changed.` : 'Type the password you share, then tap your name.'
+  box.addSecureTextField('Password')
+  names.forEach((name) => box.addAction(`I'm ${name}`))
+  box.addCancelAction(again ? 'Keep it as it is' : 'Cancel')
+  const tapped = await box.presentAlert()
+  if (tapped < 0) return
   const typed = box.textFieldValue(0).trim()
   const answer = new Alert()
   try {
-    const now = await ask(typed)
-    Keychain.set(KEY, typed)
-    answer.title = `Connected as ${now.who}`
+    await ask(names[tapped], typed)
+    Keychain.set(PASSWORD, typed)
+    Keychain.set(WHO, names[tapped])
+    answer.title = `Connected as ${names[tapped]}`
   } catch (err) {
-    answer.title = err.message === 'key' ? "That key isn't right" : "Couldn't reach the sheet"
+    answer.title = err.message === 'password' ? "That password isn't right" : err.message === 'setup' ? 'The script has no password yet' : "Couldn't reach the sheet"
     answer.message = 'Nothing was changed. Run the script again to retry.'
   }
   answer.addAction('OK')
   await answer.presentAlert()
 }
 
-if (config.runsInApp) await typeKey()
+if (config.runsInApp) await signIn()
 const widget = await draw(await load(), config.widgetFamily || 'medium')
 if (config.runsInApp) await widget.presentMedium()
 Script.setWidget(widget)

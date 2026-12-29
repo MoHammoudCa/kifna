@@ -16,10 +16,10 @@ You need a GitHub account, a Google account and about 15 minutes.
 2. Open Extensions > Apps Script. Delete what's there and paste in all of [`google/Code.gs`](google/Code.gs).
 3. Put your two names in `PEOPLE`, near the top, and save.
 4. Next to Run, choose `setup`, then press Run. Google asks for permission. It warns that the app isn't verified, because it's your own script: choose Advanced, then "Go to ...".
-5. The log at the bottom shows one key per person. Give each person only their own. Don't put keys in the code or in a chat.
+5. Open Project Settings (the gear) > Script Properties > Add script property. Property: `password`. Value: one password the two of you share, 12 characters or more. Save it. Never put it in the code.
 6. Press Deploy > New deployment, and pick Web app as the type. Set "Execute as" to Me and "Who has access" to Anyone, then Deploy. Copy the web app link, which ends in `/exec`.
 
-"Anyone" only means the link can be reached. Without a key, the script answers nothing.
+"Anyone" only means the link can be reached. Without the password, the script answers nothing, so make it a long one.
 
 ### 2. The page
 1. Fork this repository.
@@ -30,15 +30,15 @@ You need a GitHub account, a Google account and about 15 minutes.
 ### 3. The iPhone widget
 1. Install Scriptable from the App Store.
 2. In [`widget/kifna.js`](widget/kifna.js), set `SHEET_URL`, `PAGE` and `PEOPLE` to yours.
-3. In Scriptable, tap +, paste the file, and name it Kifna. Run it once and type your key.
+3. In Scriptable, tap +, paste the file, and name it Kifna. Run it once, type the password and tap your name.
 4. Hold the home screen, add a small or medium Scriptable widget, hold the widget, tap Edit Widget, and choose Kifna as the script.
 
 iOS decides when widgets refresh, so a new mood can take a while to show there. The page is always up to date.
 
 ## Good to know
-- **Lost phone:** in Apps Script, open Project Settings > Script Properties, delete that person's key, and run `setup` again. The old key stops working.
+- **Lost phone:** change the password in Script Properties. Both phones then ask for the new one.
 - **Changing the script:** paste the new version, then Deploy > Manage deployments > edit > New version. That way the link stays the same.
-- **Privacy:** both people see every mood. Each can only change or delete their own. Whoever owns the sheet can open it, and any other site on the same `github.io` address can read what this one saves in the browser, so only host code you trust there.
+- **Privacy:** both people see every mood. A phone can only change or delete the moods of the person it's signed in as, but the password is shared, so nothing stops someone who has it from picking the other name. Whoever owns the sheet can open it, and any other site on the same `github.io` address can read what this one saves in the browser, so only host code you trust there.
 
 ## Working on it
 ```

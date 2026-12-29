@@ -5,12 +5,13 @@
  *   1. In the spreadsheet: Extensions > Apps Script. Replace what's there with this file, and save.
  *   2. Put your own two names in PEOPLE.
  *   3. Pick "setup" next to Run, and press Run. Allow it to use the spreadsheet.
- *      The log at the bottom shows one key per person. Each person types their own key on their phone.
- *   4. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
- *   5. Copy the web app link into src/config.js and widget/kifna.js.
+ *   4. Project Settings (the gear) > Script Properties > Add script property.
+ *      Property: password. Value: one password the two of you share, 12 characters or more. Save.
+ *      Anyone can reach the script's address, so a long password is what keeps the moods private.
+ *   5. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
+ *   6. Copy the web app link into src/config.js and widget/kifna.js.
  *
- * Lost phone? Project Settings > Script Properties: delete that person's key, then run "setup" again.
- * The old key stops working and the other person's stays the same.
+ * Lost phone? Change the password in Script Properties. Both phones then ask for the new one.
  */
 const PEOPLE = ['Mhmd', 'Rimo']
 
@@ -19,33 +20,15 @@ const HEAD = ['Id', 'Who', 'Mood', 'Tag', 'Note', 'At']
 
 function setup() {
   tab_()
+  // earlier versions had a key per person
   const props = PropertiesService.getScriptProperties()
-  PEOPLE.forEach(function (name) {
-    let key = props.getProperty('key:' + name)
-    if (!key) {
-      key = newKey_()
-      props.setProperty('key:' + name, key)
-    }
-    console.log(name + ': ' + key)
-  })
+  PEOPLE.forEach(function (name) { props.deleteProperty('key:' + name) })
+  console.log(password_() ? 'Ready. The password is set.' : 'Now add the password: Project Settings > Script Properties, 12 characters or more.')
 }
 
-// 20 letters and digits, without the ones that are easy to mix up
-function newKey_() {
-  const letters = 'abcdefghjkmnpqrstuvwxyz23456789x'
-  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Utilities.getUuid())
-  const text = bytes.slice(0, 20).map(function (b) { return letters[(b + 256) % 32] }).join('')
-  return text.match(/.{4}/g).join('-')
-}
-
-function clean_(key) {
-  return String(key || '').toLowerCase().replace(/[^a-z0-9]/g, '')
-}
-
-function whose_(key) {
-  const typed = clean_(key)
-  const props = PropertiesService.getScriptProperties()
-  return typed && PEOPLE.filter(function (name) { return clean_(props.getProperty('key:' + name)) === typed })[0]
+function password_() {
+  const set = String(PropertiesService.getScriptProperties().getProperty('password') || '').trim()
+  return set.length >= 12 ? set : ''
 }
 
 function doGet() {
@@ -56,8 +39,11 @@ function doPost(e) {
   let out
   try {
     const req = JSON.parse(e.postData.contents)
-    const who = whose_(req.key)
-    if (!who) out = { error: 'key' }
+    const password = password_()
+    const who = req.who
+    if (!password) out = { error: 'setup' }
+    else if (String(req.password || '').trim() !== password) out = { error: 'password' }
+    else if (PEOPLE.indexOf(who) < 0) out = { error: 'name' }
     else if (req.action === 'hello') out = { ok: true, who: who }
     else if (req.action === 'now') out = { ok: true, who: who, latest: latest_(rows_()) }
     else if (req.action === 'pull') out = pull_(who, req)
@@ -124,7 +110,7 @@ function text_(v, max) {
   return /^[=+\-@']/.test(s) ? "'" + s : s
 }
 
-// Saves and deletes. Sending the same one twice changes nothing, and nobody can touch the other person's.
+// Saves and deletes. Sending the same one twice changes nothing, and a phone can only touch the moods of the person it's set to.
 function push_(who, ops) {
   const lock = LockService.getScriptLock()
   lock.waitLock(25000)

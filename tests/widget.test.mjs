@@ -40,8 +40,8 @@ assert.equal(small.shown.backgroundColor.c, '#CBD5F7')
 assert.ok((await run({ answer, family: 'medium' })).words.includes('long day'))
 assert.deepEqual((await run({ answer: null, disk: small.disk })).words, small.words, 'no signal: the last moods stay')
 assert.match((await run({ answer: null })).words[0], /No connection/)
-assert.match((await run({ answer: { error: 'key' } })).words[0], /key was changed/)
-assert.match((await run({ answer, key: null })).words[0], /type your key/)
+assert.match((await run({ answer: { error: 'password' } })).words[0], /password was changed/)
+assert.match((await run({ answer, key: null })).words[0], /sign in/)
 assert.deepEqual((await run({ answer: { ok: true, who: 'Mhmd', latest: {} } })).words, ['Nothing yet', 'Rimo'])
 
 // the widget keeps its own copy of the lists, so they have to match the page's

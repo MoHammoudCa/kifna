@@ -3,7 +3,9 @@ import { fakeSheet } from './fake-sheet.mjs'
 import { createStore, latestOf } from '../src/store.js'
 
 const sheet = fakeSheet()
-const keys = sheet.setup()
+const password = 'ka3ke w zaatar'
+sheet.props.set('password', password)
+sheet.setup()
 
 function phone() {
   const kept = new Map()
@@ -22,10 +24,10 @@ function phone() {
 }
 const mhmd = phone()
 const rimo = phone()
-await assert.rejects(mhmd.store.connect('nope'), /key/)
+await assert.rejects(mhmd.store.connect('Mhmd', 'nope'), /password/)
 assert.equal(mhmd.store.state().connected, false)
-await mhmd.store.connect(keys.Mhmd)
-await rimo.store.connect(keys.Rimo)
+await mhmd.store.connect('Mhmd', password)
+await rimo.store.connect('Rimo', password)
 
 const entry = { id: 'phone-0001', mood: 'hungry', at: Date.now() - 5000 }
 await rimo.store.save(entry)
@@ -68,15 +70,16 @@ await rimo.store.remove('phone-0004')
 await mhmd.store.sync()
 assert.equal(mhmd.sees('Rimo'), undefined)
 
-// a changed key asks again without losing what's waiting
+// a changed password asks again without losing what's waiting
 mhmd.online = false
 await mhmd.store.save({ id: 'phone-0005', mood: 'good', at: Date.now() })
-sheet.props.delete('key:Mhmd')
-const next = sheet.setup()
+sheet.props.set('password', 'a new password')
 mhmd.online = true
 await mhmd.store.sync()
 assert.equal(mhmd.store.state().connected, false)
-await mhmd.store.connect(next.Mhmd)
+await mhmd.store.connect('Mhmd', 'a new password')
 await rimo.store.sync()
+assert.equal(rimo.store.state().connected, false)
+await rimo.store.connect('Rimo', 'a new password')
 assert.equal(rimo.sees('Mhmd'), 'good')
 console.log('phone checks passed')

@@ -10,7 +10,7 @@ const tagOf = (id) => tags.find((t) => t.id === id)
 const personOf = (name) => people.find((p) => p.name === name) || people[0]
 
 const memory = () => {
-  const kept = new Map([['kifna.key', 'demo']])
+  const kept = new Map([['kifna.password', 'demo'], ['kifna.cache', JSON.stringify({ who: people[0].name, entries: [], queue: [] })]])
   return { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: (k) => kept.delete(k) }
 }
 
@@ -48,7 +48,7 @@ export default function App() {
   }, [])
 
   if (!demo && !sheetUrl) return <NotReady />
-  if (!state.connected) return <Connect lost={state.status === 'key'} />
+  if (!state.connected) return <Connect lost={state.status === 'password'} />
   if (!state.who) return <main className="plain"><p>{state.status === 'offline' ? "Can't reach the sheet. It will try again by itself." : 'Opening…'}</p></main>
 
   const other = people.find((p) => p.name !== state.who).name
@@ -230,38 +230,54 @@ function Settings({ state }) {
       <p className="soft">{state.waiting ? `${state.waiting} change${state.waiting > 1 ? 's' : ''} waiting to be sent.` : state.status === 'offline' ? "Can't reach the sheet right now." : 'Everything is saved in the sheet.'}</p>
       <button className="solid" onClick={async () => { setMessage('Refreshing…'); await store.sync(); setMessage(store.state().status === 'ok' ? 'Up to date' : "Couldn't reach the sheet. Check your connection and try again.") }}>Refresh</button>
       <button className="line" onClick={save}>Export everything</button>
-      <button className="line" onClick={() => confirm(`Forget the key on this phone?${state.waiting ? ' Moods not sent yet will be lost.' : ' Your moods stay in the sheet.'}`) && store.disconnect()}>Forget the key on this phone</button>
+      <button className="line" onClick={() => confirm(`Sign out on this phone?${state.waiting ? ' Moods not sent yet will be lost.' : ' Your moods stay in the sheet.'}`) && store.disconnect()}>Sign out on this phone</button>
       <p role="status" className="soft">{message}</p>
     </main>
   )
 }
 
+const signInErrors = {
+  password: "That password isn't right.",
+  setup: "The script has no password yet, or it's shorter than 12 characters. Add it in Script Properties.",
+  name: "The script doesn't know that name. It has to match PEOPLE in the script.",
+}
+
 function Connect({ lost }) {
-  const [key, setKey] = useState('')
-  const [error, setError] = useState(lost ? 'Your key was changed. Type the new one. Nothing on this phone is lost.' : '')
+  const [name, setName] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState(lost ? 'The password was changed. Type the new one. Nothing on this phone is lost.' : '')
   const [busy, setBusy] = useState(false)
   const submit = async (e) => {
     e.preventDefault()
-    if (!key.trim()) return setError('Type your key first.')
+    if (!name) return setError('Pick who you are first.')
+    if (!password.trim()) return setError('Type the password.')
     setBusy(true)
     setError('')
     try {
-      await store.connect(key.trim())
+      await store.connect(name, password.trim())
     } catch (err) {
-      setError(err.message === 'key' ? "That key isn't right. Check it in the script's log." : "Couldn't reach the sheet. Check your connection and try again.")
+      setError(signInErrors[err.message] || "Couldn't reach the sheet. Check your connection and try again.")
       setBusy(false)
     }
   }
   return (
     <main className="connect">
-      <div className="couple">{people.map((p) => <Face key={p.id} who={p.name} mood="good" size={120} />)}</div>
       <h1>Kifna</h1>
-      <p>Type your own key. This phone will remember it.</p>
+      <p>Who are you?</p>
+      <div className="who" role="group" aria-label="Who are you?">
+        {people.map((p) => (
+          <button key={p.id} type="button" aria-pressed={name === p.name} onClick={() => { setName(p.name); setError('') }}>
+            <Face who={p.name} mood={name === p.name ? 'great' : 'okay'} size={112} />
+            {p.name}
+          </button>
+        ))}
+      </div>
       <form onSubmit={submit}>
-        <input value={key} onChange={(e) => { setKey(e.target.value); setError('') }} aria-label="Your key" aria-describedby="key-error" placeholder="xxxx-xxxx-xxxx-xxxx-xxxx" autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck="false" />
-        <p id="key-error" className="error" aria-live="polite">{error}</p>
-        <button className="solid" disabled={busy}>{busy ? 'Connecting…' : 'Connect'}</button>
+        <input type="password" value={password} onChange={(e) => { setPassword(e.target.value); setError('') }} aria-label="Password" aria-describedby="sign-in-error" placeholder="The password you share" autoComplete="current-password" />
+        <p id="sign-in-error" className="error" aria-live="polite">{error}</p>
+        <button className="solid" disabled={busy}>{busy ? 'Checking…' : 'Open Kifna'}</button>
       </form>
+      <p className="soft">You only do this once per phone.</p>
     </main>
   )
 }

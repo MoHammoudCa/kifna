@@ -3,7 +3,7 @@
 // A mood is saved here first and sent right after, so logging works without signal.
 // The sheet is the truth: whatever it answers replaces the copy here, then the waiting changes go back on top.
 
-const KEY = 'kifna.key'
+const PASSWORD = 'kifna.password'
 const CACHE = 'kifna.cache'
 export const DAY = 864e5
 
@@ -19,7 +19,8 @@ export function createStore({ post, storage, onChange }) {
   const read = (k) => { try { return storage.getItem(k) } catch { return null } }
   const write = (k, v) => { try { v === null ? storage.removeItem(k) : storage.setItem(k, v) } catch { /* private mode: carry on from memory */ } }
 
-  let key = read(KEY)
+  let password = read(PASSWORD)
+  write('kifna.key', null) // from when each person had a key
   let who = null
   let entries = []
   let queue = []
@@ -30,10 +31,10 @@ export function createStore({ post, storage, onChange }) {
     if (saved) ({ who, entries, queue } = saved)
   } catch { /* a broken copy is filled again from the sheet */ }
 
-  const state = () => ({ connected: !!key, who, entries: applyQueue(entries, queue), waiting: queue.length, status })
+  const state = () => ({ connected: !!(password && who), who, entries: applyQueue(entries, queue), waiting: queue.length, status })
   const publish = (next) => {
     if (next) status = next
-    if (key) write(CACHE, JSON.stringify({ who, entries, queue }))
+    if (password) write(CACHE, JSON.stringify({ who, entries, queue }))
     onChange(state())
   }
 
@@ -45,14 +46,14 @@ export function createStore({ post, storage, onChange }) {
   }
 
   const guard = async (work) => {
-    if (!key) return
+    if (!password) return
     try {
       await work()
     } catch (err) {
-      if (err.message === 'key') {
-        key = null
-        write(KEY, null)
-        publish('key')
+      if (['password', 'setup', 'name'].includes(err.message)) {
+        password = null
+        write(PASSWORD, null)
+        publish('password')
       } else publish('offline')
     }
   }
@@ -60,7 +61,7 @@ export function createStore({ post, storage, onChange }) {
   async function send() {
     if (!queue.length) return
     const sending = queue.slice(0, 200)
-    const answer = await post({ key, action: 'push', ops: sending })
+    const answer = await post({ password, who, action: 'push', ops: sending })
     const refused = new Set(answer.refused)
     entries = applyQueue(entries, sending.filter((op) => !refused.has(op.entry?.id || op.id)))
     queue = queue.filter((op) => !sending.includes(op))
@@ -68,8 +69,7 @@ export function createStore({ post, storage, onChange }) {
   }
 
   async function pull(from, to) {
-    const got = await post({ key, action: 'pull', from, to })
-    who = got.who
+    const got = await post({ password, who, action: 'pull', from, to })
     const kept = entries.filter((e) => e.at < from || e.at >= to)
     const latest = Object.values(got.latest).filter((e) => e.at < from || e.at >= to)
     // a mood deleted on the other phone can't linger as the latest one
@@ -96,26 +96,27 @@ export function createStore({ post, storage, onChange }) {
       publish()
       return store.sync()
     },
-    async connect(typed) {
-      const got = await post({ key: typed, action: 'hello' })
-      if (who && who !== got.who) { entries = []; queue = [] }
-      key = typed
-      who = got.who
-      write(KEY, key)
+    async connect(name, typed) {
+      await post({ password: typed, who: name, action: 'hello' })
+      // another person on this phone starts fresh
+      if (who && who !== name) { entries = []; queue = [] }
+      password = typed
+      who = name
+      write(PASSWORD, password)
       publish('ok')
       await store.sync()
     },
     disconnect() {
-      key = who = null
+      password = who = null
       entries = []
       queue = []
-      write(KEY, null)
+      write(PASSWORD, null)
       write(CACHE, null)
       onChange(state())
     },
     everything: () => inLine(async () => {
       await send()
-      return (await post({ key, action: 'pull', from: 0, to: Date.now() + DAY })).entries
+      return (await post({ password, who, action: 'pull', from: 0, to: Date.now() + DAY })).entries
     }),
   }
   return store

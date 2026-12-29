@@ -123,8 +123,8 @@ public final class MoodWidget extends AppWidgetProvider {
 
         v.setTextViewText(R.id.their_name, other);
         String note = current ? theirs.optString("note") : "";
-        v.setTextViewText(R.id.their_note, note);
-        v.setViewVisibility(R.id.their_note, note.isEmpty() || size == Size.WIDE ? View.GONE : View.VISIBLE);
+        v.setTextViewText(R.id.their_note, "“" + note + "”");
+        v.setViewVisibility(R.id.their_note, note.isEmpty() || size != Size.TWO_ROWS ? View.GONE : View.VISIBLE);
 
         v.setViewVisibility(R.id.my_face, mine == null ? View.GONE : View.VISIBLE);
         if (mine != null) {
@@ -132,6 +132,7 @@ public final class MoodWidget extends AppWidgetProvider {
             v.setInt(R.id.my_face, "setImageAlpha", old(mine) ? 115 : 255);
         }
         v.setTextViewText(R.id.my_detail, moods.waiting() > 0 ? "Sending" : mine == null ? "You" : "You " + shortWhen(c, mine.optLong("at")));
+        v.setViewVisibility(R.id.my_detail, size == Size.WIDE ? View.GONE : View.VISIBLE);
         boolean undo = moods.canUndo();
         v.setViewVisibility(R.id.undo, undo ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.refresh, undo ? View.GONE : View.VISIBLE);

@@ -1,6 +1,10 @@
 package io.github.mohammoudca.kifna;
 
 import android.app.Activity;
+import android.appwidget.AppWidgetHost;
+import android.appwidget.AppWidgetHostView;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
@@ -15,6 +19,7 @@ public final class PreviewActivity extends Activity {
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); step(i); }
 
     private void step(Intent i) {
+        if (i.hasExtra("host")) { host(); return; }
         String password = i.getStringExtra("password"), tap = i.getStringExtra("tap");
         if (tap != null) {
             View target = tap.equals("undo") ? findViewById(R.id.undo) : described(getWindow().getDecorView(), "Log " + tap);
@@ -26,6 +31,26 @@ public final class PreviewActivity extends Activity {
             try { Thread.sleep(3000); } catch (InterruptedException e) { return; }
             runOnUiThread(this::render);
         }).start();
+    }
+
+    /** Places the widget the way a home screen does. */
+    private void host() {
+        float dp = getResources().getDisplayMetrics().density;
+        AppWidgetManager manager = AppWidgetManager.getInstance(this);
+        AppWidgetHost host = new AppWidgetHost(getApplicationContext(), 7);
+        LinearLayout all = new LinearLayout(this);
+        all.setOrientation(LinearLayout.VERTICAL);
+        all.setBackgroundColor(0xFF5B7A99);
+        all.setPadding((int) (16 * dp), (int) (50 * dp), 0, 0);
+        for (int[] size : new int[][] {{350, 230}, {350, 150}, {160, 160}}) {
+            int id = host.allocateAppWidgetId();
+            Log.i("KifnaTest", "placed " + manager.bindAppWidgetIdIfAllowed(id, new ComponentName(this, MoodWidget.class)));
+            AppWidgetHostView view = host.createView(getApplicationContext(), id, manager.getAppWidgetInfo(id));
+            view.updateAppWidgetSize(null, size[0], size[1], size[0], size[1]);
+            all.addView(view, new LinearLayout.LayoutParams((int) (size[0] * dp), (int) (size[1] * dp)));
+        }
+        setContentView(all);
+        host.startListening();
     }
 
     private void render() {

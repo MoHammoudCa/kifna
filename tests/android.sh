@@ -23,7 +23,11 @@ step --es tap Good; shot 5-no-signal
 serve
 adb shell cmd jobscheduler run -f $APP 2; sleep 6
 check "a mood logged without signal is sent later" '"Mhmd","good"' yes
-adb shell am start -W -n $APP/.MainActivity > /dev/null; sleep 3; shot 6-app
+adb shell appwidget grantbind --package $APP --user 0
+step --es host yes; sleep 4; shot 6-placed
+adb logcat -d | grep "KifnaTest: placed"
+adb shell am start -W --activity-clear-task --activity-new-task -n $APP/.MainActivity > /dev/null; sleep 3; shot 7-app
+if adb logcat -d | grep -A15 "FATAL EXCEPTION"; then exit 1; fi
 adb shell dumpsys jobscheduler $APP | grep -q "$APP" && echo "refresh is scheduled"
 kill $SERVER
 echo "android checks passed"

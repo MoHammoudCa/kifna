@@ -4,8 +4,11 @@
 // The link alone opens nothing: the script only answers to your password, which is never kept in this code.
 export const sheetUrl = 'https://script.google.com/macros/s/AKfycbxwmyhTxrioW0e2YJ08vp7XFGULgs66FRea3DFOb5IvRQDDaRYedb7VbUeYwWYVnW2OXg/exec'
 
+// The page's own address, opened by the Android widget.
+export const pageUrl = 'https://mohammoudca.github.io/kifna/'
+
 // 2. The two people. The names must match PEOPLE in google/Code.gs.
-// After changing a look, run `npm run faces` to draw the pictures again.
+// After changing anything in this file, run `npm run faces` to draw the pictures again.
 // style: girl or boy. extras: any of glasses, beard, bow, necklace
 export const people = [
   { name: 'Mhmd', id: 'mhmd', look: { style: 'boy', hair: '#3B2620', skin: '#F0C49E', eyes: '#3A2430', extras: [] } },

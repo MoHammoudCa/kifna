@@ -1,0 +1,101 @@
+{
+ "sheetUrl": "https://script.google.com/macros/s/AKfycbxwmyhTxrioW0e2YJ08vp7XFGULgs66FRea3DFOb5IvRQDDaRYedb7VbUeYwWYVnW2OXg/exec",
+ "pageUrl": "https://mohammoudca.github.io/kifna/",
+ "moods": [
+  {
+   "id": "great",
+   "word": "Great",
+   "tint": "#FFE08A"
+  },
+  {
+   "id": "good",
+   "word": "Good",
+   "tint": "#CDEBC5"
+  },
+  {
+   "id": "okay",
+   "word": "Okay",
+   "tint": "#E3E0DA"
+  },
+  {
+   "id": "loved",
+   "word": "Loved",
+   "tint": "#FFC9D6"
+  },
+  {
+   "id": "hungry",
+   "word": "Hungry",
+   "tint": "#FFD3A3",
+   "out": true
+  },
+  {
+   "id": "sleepy",
+   "word": "Sleepy",
+   "tint": "#CBD5F7"
+  },
+  {
+   "id": "tired",
+   "word": "Tired",
+   "tint": "#D9D0E8"
+  },
+  {
+   "id": "bored",
+   "word": "Bored",
+   "tint": "#C9E4E1",
+   "out": true
+  },
+  {
+   "id": "stressed",
+   "word": "Stressed",
+   "tint": "#FFCDB0"
+  },
+  {
+   "id": "annoyed",
+   "word": "Annoyed",
+   "tint": "#F7B5AE"
+  },
+  {
+   "id": "low",
+   "word": "Low",
+   "tint": "#BFDDF0"
+  },
+  {
+   "id": "sick",
+   "word": "Sick",
+   "tint": "#CFE6B8"
+  }
+ ],
+ "tags": [
+  {
+   "id": "call",
+   "word": "📞 Call me"
+  },
+  {
+   "id": "hug",
+   "word": "🤗 Need a hug"
+  },
+  {
+   "id": "quiet",
+   "word": "🤫 Need some quiet"
+  },
+  {
+   "id": "out",
+   "word": "🚗 Let's go out",
+   "out": true
+  },
+  {
+   "id": "food",
+   "word": "🍟 Bring food"
+  }
+ ],
+ "people": [
+  {
+   "name": "Mhmd",
+   "id": "mhmd"
+  },
+  {
+   "name": "Rimo",
+   "id": "rimo"
+  }
+ ]
+}

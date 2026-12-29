@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "faces": "node scripts/make-faces.mjs",
-    "test": "node tests/script.test.mjs && node tests/store.test.mjs && node tests/widget.test.mjs"
+    "test": "node tests/script.test.mjs && node tests/store.test.mjs && node tests/widget.test.mjs && node tests/android-config.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fredoka": "^6.0.0",

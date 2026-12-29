@@ -1,0 +1,29 @@
+#!/bin/bash
+# Runs the test build on an emulator against a stand-in sheet: sign in, log, undo, and no signal.
+set -eu
+APP=io.github.mohammoudca.kifna
+mkdir -p shots
+serve() { node tests/fake-server.mjs & SERVER=$!; sleep 2; }
+shot() { adb exec-out screencap -p > "shots/$1.png"; }
+step() { adb shell am start -W -n $APP/.PreviewActivity "$@" > /dev/null; sleep 6; }
+rows() { curl -s localhost:8787/rows; }
+check() { if rows | grep -q "$2"; then found=yes; else found=no; fi; echo "$1: $found"; [ "$found" = "$3" ] || { rows; adb logcat -d | grep -E "KifnaTest|AndroidRuntime" | tail -40; exit 1; }; }
+
+serve
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+adb shell am start -W -n $APP/.MainActivity > /dev/null; sleep 4; shot 1-signin
+step; shot 2-signed-out
+step --es password wrong; adb logcat -d | grep -q "sign in: That password" && echo "wrong password refused"
+step --es password sahlab; shot 3-widget
+step --es tap Sleepy; check "a tap saves the mood" '"Mhmd","sleepy"' yes; shot 4-logged
+step --es tap undo; check "undo takes it back" '"Mhmd","sleepy"' no
+
+kill $SERVER; sleep 1
+step --es tap Good; shot 5-no-signal
+serve
+adb shell cmd jobscheduler run -f $APP 2; sleep 6
+check "a mood logged without signal is sent later" '"Mhmd","good"' yes
+adb shell am start -W -n $APP/.MainActivity > /dev/null; sleep 3; shot 6-app
+adb shell dumpsys jobscheduler $APP | grep -q "$APP" && echo "refresh is scheduled"
+kill $SERVER
+echo "android checks passed"

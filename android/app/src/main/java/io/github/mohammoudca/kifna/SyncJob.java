@@ -6,7 +6,6 @@ import android.app.job.JobScheduler;
 import android.app.job.JobService;
 import android.content.ComponentName;
 import android.content.Context;
-import android.util.Log;
 
 /** Looks for new moods every 15 minutes, and sends waiting ones as soon as there's signal. */
 public final class SyncJob extends JobService {
@@ -24,7 +23,7 @@ public final class SyncJob extends JobService {
             .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPersisted(true).setBackoffCriteria(30_000, JobInfo.BACKOFF_POLICY_LINEAR).build());
     }
 
-    /** Swaps Undo back for the refresh arrow when its time is up. */
+    /** Redraws once Undo is over. It can run late, so the widget has already swapped it for the arrow by itself. */
     static void whenUndoEnds(Context c) {
         c.getSystemService(JobScheduler.class).schedule(new JobInfo.Builder(UNDO_OVER, new ComponentName(c, SyncJob.class))
             .setMinimumLatency(Moods.UNDO_FOR + 500).setOverrideDeadline(Moods.UNDO_FOR + 10_000).build());
@@ -33,7 +32,6 @@ public final class SyncJob extends JobService {
     static void stop(Context c) { c.getSystemService(JobScheduler.class).cancelAll(); }
 
     @Override public boolean onStartJob(JobParameters job) {
-        Log.i("Kifna", "job " + job.getJobId());
         if (job.getJobId() == UNDO_OVER) {
             MoodWidget.draw(this);
             return false;

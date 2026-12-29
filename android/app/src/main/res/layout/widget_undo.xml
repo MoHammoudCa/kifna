@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Undo, which turns into the refresh arrow by itself. The home screen does the timing, so it's never late. -->
+<ViewFlipper xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/undo_flip"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:autoStart="true" android:flipInterval="120000">
+    <TextView android:id="@+id/undo" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/tap" android:fontFamily="sans-serif-medium" android:gravity="center" android:text="Undo" android:textColor="@color/ink" android:textSize="13sp" />
+    <ImageView android:id="@+id/refresh_after" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/tap" android:contentDescription="Refresh" android:scaleType="center" android:src="@drawable/refresh" />
+</ViewFlipper>

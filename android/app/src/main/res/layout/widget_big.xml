@@ -18,7 +18,7 @@
                 <ImageView android:id="@+id/my_face" android:layout_width="38dp" android:layout_height="38dp" android:importantForAccessibility="no" />
                 <TextView android:id="@+id/my_detail" android:layout_width="wrap_content" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textColor="@color/ink" android:textSize="11sp" />
                 <ProgressBar android:id="@+id/checking" android:layout_width="22dp" android:layout_height="30dp" android:contentDescription="Checking" android:indeterminateTint="@color/ink" android:indeterminateOnly="true" android:visibility="gone" />
-                <TextView android:id="@+id/undo" android:layout_width="match_parent" android:layout_height="30dp" android:gravity="center" android:fontFamily="sans-serif-medium" android:background="@drawable/tap" android:text="Undo" android:textColor="@color/ink" android:textSize="13sp" />
+                <FrameLayout android:id="@+id/undo_box" android:layout_width="match_parent" android:layout_height="30dp" />
                 <ImageView android:id="@+id/refresh" android:layout_width="match_parent" android:layout_height="30dp" android:background="@drawable/tap" android:contentDescription="Refresh" android:scaleType="center" android:src="@drawable/refresh" />
             </LinearLayout>
         </LinearLayout>

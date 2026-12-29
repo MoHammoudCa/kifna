@@ -133,7 +133,7 @@ public final class MoodWidget extends AppWidgetProvider {
             v.setTextViewText(R.id.their_mood, "Kifna");
             v.setTextViewText(R.id.their_detail, "Tap to sign in");
             v.setOnClickPendingIntent(android.R.id.background, PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE));
-            if (big) for (int id : new int[] {R.id.their_name, R.id.their_note, R.id.my_face, R.id.my_detail, R.id.undo, R.id.refresh, R.id.checking, R.id.row1, R.id.row2}) v.setViewVisibility(id, View.GONE);
+            if (big) for (int id : new int[] {R.id.their_name, R.id.their_note, R.id.my_face, R.id.my_detail, R.id.undo_box, R.id.refresh, R.id.checking, R.id.row1, R.id.row2}) v.setViewVisibility(id, View.GONE);
             return v;
         }
 
@@ -168,12 +168,19 @@ public final class MoodWidget extends AppWidgetProvider {
             : moods.waiting() > 0 ? "Sending" : mine == null ? "You" : "You " + shortWhen(c, mine.optLong("at")));
         v.setViewVisibility(R.id.my_detail, size == Size.WIDE ? View.GONE : View.VISIBLE);
         boolean undo = state == Moods.NOTHING && moods.canUndo(), checking = state == Moods.CHECKING;
-        v.setViewVisibility(R.id.undo, undo ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.undo_box, undo ? View.VISIBLE : View.GONE);
+        v.removeAllViews(R.id.undo_box);
+        if (undo) {
+            RemoteViews flip = new RemoteViews(c.getPackageName(), R.layout.widget_undo);
+            flip.setInt(R.id.undo_flip, "setFlipInterval", (int) Math.max(500, mine.optLong("at") + Moods.UNDO_FOR - System.currentTimeMillis()));
+            flip.setOnClickPendingIntent(R.id.undo, tap(c, 100, UNDO, null));
+            flip.setOnClickPendingIntent(R.id.refresh_after, tap(c, 101, REFRESH, null));
+            v.addView(R.id.undo_box, flip);
+        }
         v.setViewVisibility(R.id.checking, checking ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.refresh, undo || checking ? View.GONE : View.VISIBLE);
         v.setImageViewResource(R.id.refresh, state == Moods.DONE ? R.drawable.done : state == Moods.FAILED ? R.drawable.failed : R.drawable.refresh);
         v.setContentDescription(R.id.refresh, state == Moods.DONE ? "Up to date" : state == Moods.FAILED ? "No signal. Try again" : "Refresh");
-        v.setOnClickPendingIntent(R.id.undo, tap(c, 100, UNDO, null));
         v.setOnClickPendingIntent(R.id.refresh, tap(c, 101, REFRESH, null));
 
         int rows = size == Size.TWO_ROWS ? 2 : size == Size.ONE_ROW ? 1 : 0;

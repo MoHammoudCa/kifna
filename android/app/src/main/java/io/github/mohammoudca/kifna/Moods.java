@@ -19,7 +19,8 @@ import org.json.JSONObject;
  * A mood is saved here first and sent after, so logging works without signal.
  */
 final class Moods {
-    private static final long UNDO_FOR = 10 * 60_000;
+    static final long UNDO_FOR = 2 * 60_000;
+    static final int NOTHING = 0, CHECKING = 1, DONE = 2, FAILED = 3;
     private static final Object NETWORK = new Object();
 
     private final Context context;
@@ -33,6 +34,14 @@ final class Moods {
     String who() { return saved.getString("who", ""); }
     boolean signedIn() { return !saved.getString("token", "").isEmpty(); }
     int waiting() { return queue().length(); }
+
+    /** What the refresh button shows. It wears off, so a stopped check can't leave it spinning. */
+    void setRefresh(int state) { saved.edit().putInt("refresh", state).putLong("refreshAt", System.currentTimeMillis()).commit(); }
+    int refresh() {
+        int state = saved.getInt("refresh", NOTHING);
+        long age = System.currentTimeMillis() - saved.getLong("refreshAt", 0);
+        return age >= 0 && age < (state == CHECKING ? 40_000 : 4_000) ? state : NOTHING;
+    }
 
     private JSONArray queue() {
         try { return new JSONArray(saved.getString("queue", "[]")); } catch (JSONException e) { return new JSONArray(); }

@@ -34,7 +34,15 @@ check "a mood logged without signal is sent later" '"Mhmd","good"' yes
 adb shell appwidget grantbind --package $APP --user 0
 step --es host yes; sleep 4; shot 6-placed
 adb logcat -d | grep "KifnaTest: placed"
-adb shell am start -W --activity-clear-task -n $APP/.MainActivity > /dev/null; sleep 3; shot 7-app
+sleep 135; shot 7-undo-over
+tap_refresh() { adb shell am start -n $APP/.PreviewActivity --es tap refresh --es stay yes > /dev/null; }
+curl -s localhost:8787/slow > /dev/null
+tap_refresh; sleep 1; shot 8-checking; adb logcat -d | grep -q "tap refresh true" && echo "refresh tapped"
+for i in 1 2 3 4 5 6 7 8; do sleep 0.7; shot 9-after-$i; done
+kill $SERVER; sleep 5
+tap_refresh; sleep 2; shot 10-no-signal; sleep 5; shot 11-arrow-again
+serve
+adb shell am start -W --activity-clear-task -n $APP/.MainActivity > /dev/null; sleep 3; shot 12-app
 if adb logcat -d | grep -A15 "FATAL EXCEPTION"; then exit 1; fi
 adb shell dumpsys jobscheduler $APP | grep -q "$APP" && echo "refresh is scheduled"
 echo "android checks passed"

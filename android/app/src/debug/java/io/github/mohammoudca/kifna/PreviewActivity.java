@@ -22,8 +22,9 @@ public final class PreviewActivity extends Activity {
         if (i.hasExtra("host")) { host(); return; }
         String password = i.getStringExtra("password"), tap = i.getStringExtra("tap");
         if (tap != null) {
-            View target = tap.equals("undo") ? findViewById(R.id.undo) : described(getWindow().getDecorView(), "Log " + tap);
+            View target = tap.equals("undo") ? findViewById(R.id.undo) : tap.equals("refresh") ? findViewById(R.id.refresh) : described(getWindow().getDecorView(), "Log " + tap);
             Log.i("KifnaTest", "tap " + tap + " " + (target != null && target.performClick()));
+            if (i.hasExtra("stay")) return;
         }
         new Thread(() -> {
             if (password != null) Log.i("KifnaTest", "sign in: " + new Moods(this).signIn("Mhmd", password));

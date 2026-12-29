@@ -43,10 +43,42 @@ public final class MoodWidget extends AppWidgetProvider {
             return;
         }
         if (!moods.signedIn()) { draw(c); return; }
-        if (action.equals(LOG)) moods.log(intent.getStringExtra("mood"));
+        if (action.equals(REFRESH)) {
+            if (moods.refresh() != Moods.CHECKING) refresh(c, moods);
+            return;
+        }
+        if (action.equals(LOG)) {
+            moods.log(intent.getStringExtra("mood"));
+            SyncJob.whenUndoEnds(c);
+        }
         if (action.equals(UNDO)) moods.undo();
         draw(c);
         syncNow(c);
+    }
+
+    /** Spins while it checks, says how it went, then goes back to the arrow. */
+    private void refresh(Context c, Moods moods) {
+        PendingResult result = goAsync();
+        moods.setRefresh(Moods.CHECKING);
+        draw(c);
+        new Thread(() -> {
+            try {
+                long began = System.currentTimeMillis();
+                boolean worked = moods.sync();
+                // long enough to be seen, even when the answer is quick
+                Thread.sleep(Math.max(0, 700 - (System.currentTimeMillis() - began)));
+                moods.setRefresh(worked ? Moods.DONE : Moods.FAILED);
+                draw(c);
+                Thread.sleep(2500);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } finally {
+                moods.setRefresh(Moods.NOTHING);
+                draw(c);
+                if (moods.waiting() > 0) SyncJob.whenOnline(c);
+                result.finish();
+            }
+        }).start();
     }
 
     private void syncNow(Context c) {
@@ -101,7 +133,7 @@ public final class MoodWidget extends AppWidgetProvider {
             v.setTextViewText(R.id.their_mood, "Kifna");
             v.setTextViewText(R.id.their_detail, "Tap to sign in");
             v.setOnClickPendingIntent(android.R.id.background, PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE));
-            if (big) for (int id : new int[] {R.id.their_name, R.id.their_note, R.id.my_face, R.id.my_detail, R.id.undo, R.id.refresh, R.id.row1, R.id.row2}) v.setViewVisibility(id, View.GONE);
+            if (big) for (int id : new int[] {R.id.their_name, R.id.their_note, R.id.my_face, R.id.my_detail, R.id.undo, R.id.refresh, R.id.checking, R.id.row1, R.id.row2}) v.setViewVisibility(id, View.GONE);
             return v;
         }
 
@@ -131,11 +163,16 @@ public final class MoodWidget extends AppWidgetProvider {
             v.setImageViewResource(R.id.my_face, config.face(c, me, mine.optString("mood")));
             v.setInt(R.id.my_face, "setImageAlpha", old(mine) ? 115 : 255);
         }
-        v.setTextViewText(R.id.my_detail, moods.waiting() > 0 ? "Sending" : mine == null ? "You" : "You " + shortWhen(c, mine.optLong("at")));
+        int state = moods.refresh();
+        v.setTextViewText(R.id.my_detail, state == Moods.CHECKING ? "Checking…" : state == Moods.DONE ? "Up to date" : state == Moods.FAILED ? "No signal"
+            : moods.waiting() > 0 ? "Sending" : mine == null ? "You" : "You " + shortWhen(c, mine.optLong("at")));
         v.setViewVisibility(R.id.my_detail, size == Size.WIDE ? View.GONE : View.VISIBLE);
-        boolean undo = moods.canUndo();
+        boolean undo = state == Moods.NOTHING && moods.canUndo(), checking = state == Moods.CHECKING;
         v.setViewVisibility(R.id.undo, undo ? View.VISIBLE : View.GONE);
-        v.setViewVisibility(R.id.refresh, undo ? View.GONE : View.VISIBLE);
+        v.setViewVisibility(R.id.checking, checking ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.refresh, undo || checking ? View.GONE : View.VISIBLE);
+        v.setImageViewResource(R.id.refresh, state == Moods.DONE ? R.drawable.done : state == Moods.FAILED ? R.drawable.failed : R.drawable.refresh);
+        v.setContentDescription(R.id.refresh, state == Moods.DONE ? "Up to date" : state == Moods.FAILED ? "No signal. Try again" : "Refresh");
         v.setOnClickPendingIntent(R.id.undo, tap(c, 100, UNDO, null));
         v.setOnClickPendingIntent(R.id.refresh, tap(c, 101, REFRESH, null));
 
@@ -148,6 +185,8 @@ public final class MoodWidget extends AppWidgetProvider {
             if (i >= shown.size()) continue;
             JSONObject m = config.moods.optJSONObject(shown.get(i));
             v.setImageViewResource(FACES[i], config.face(c, me, m.optString("id")));
+            boolean now = mine != null && !old(mine) && mine.optString("mood").equals(m.optString("id"));
+            v.setInt(FACES[i], "setBackgroundResource", now ? R.drawable.tap_now : R.drawable.tap);
             v.setContentDescription(FACES[i], "Log " + m.optString("word"));
             v.setOnClickPendingIntent(FACES[i], tap(c, shown.get(i), LOG, m.optString("id")));
         }

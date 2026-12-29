@@ -2,7 +2,7 @@
 
 // 1. The web app link of your sheet's script (Deploy > Manage deployments, it ends in /exec).
 // The link alone opens nothing: the script only answers to a person's key, and keys are never kept in this code.
-export const sheetUrl = ''
+export const sheetUrl = 'https://script.google.com/macros/s/AKfycbxwmyhTxrioW0e2YJ08vp7XFGULgs66FRea3DFOb5IvRQDDaRYedb7VbUeYwWYVnW2OXg/exec'
 
 // 2. The two people. The names must match PEOPLE in google/Code.gs.
 // After changing a look, run `npm run faces` to draw the pictures again.

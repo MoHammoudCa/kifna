@@ -7,7 +7,7 @@
 //
 // Tapping the widget opens the page. To type a new key, run this script inside Scriptable.
 
-const SHEET_URL = ''
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbxwmyhTxrioW0e2YJ08vp7XFGULgs66FRea3DFOb5IvRQDDaRYedb7VbUeYwWYVnW2OXg/exec'
 const PAGE = 'https://mohammoudca.github.io/kifna/'
 const PEOPLE = { Mhmd: 'mhmd', Rimo: 'rimo' }
 const MOODS = {

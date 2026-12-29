@@ -6,6 +6,7 @@ import android.app.job.JobScheduler;
 import android.app.job.JobService;
 import android.content.ComponentName;
 import android.content.Context;
+import android.util.Log;
 
 /** Looks for new moods every 15 minutes, and sends waiting ones as soon as there's signal. */
 public final class SyncJob extends JobService {
@@ -32,6 +33,7 @@ public final class SyncJob extends JobService {
     static void stop(Context c) { c.getSystemService(JobScheduler.class).cancelAll(); }
 
     @Override public boolean onStartJob(JobParameters job) {
+        Log.i("Kifna", "job " + job.getJobId());
         if (job.getJobId() == UNDO_OVER) {
             MoodWidget.draw(this);
             return false;

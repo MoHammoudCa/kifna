@@ -17,6 +17,7 @@ import android.widget.LinearLayout;
 public final class PreviewActivity extends Activity {
     // kept here, because Android only holds on to a host weakly and would stop its updates
     private AppWidgetHost host;
+    private AppWidgetHostView placed;
 
     @Override protected void onCreate(Bundle b) { super.onCreate(b); step(getIntent()); }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); step(i); }
@@ -25,7 +26,7 @@ public final class PreviewActivity extends Activity {
         if (i.hasExtra("host")) { host(); return; }
         String password = i.getStringExtra("password"), tap = i.getStringExtra("tap");
         if (tap != null) {
-            View target = tap.equals("undo") ? findViewById(R.id.undo) : tap.equals("refresh") ? findViewById(R.id.refresh) : described(getWindow().getDecorView(), "Log " + tap);
+            View target = tap.equals("undo") ? findViewById(R.id.undo) : tap.equals("refresh") ? placed.findViewById(R.id.refresh) : described(getWindow().getDecorView(), "Log " + tap);
             Log.i("KifnaTest", "tap " + tap + " " + (target == null ? "not found" : target.getVisibility() != View.VISIBLE ? "hidden" : String.valueOf(target.performClick())));
             if (i.hasExtra("stay")) return;
         }
@@ -51,6 +52,7 @@ public final class PreviewActivity extends Activity {
             Log.i("KifnaTest", "placed " + manager.bindAppWidgetIdIfAllowed(id, new ComponentName(this, MoodWidget.class)));
             AppWidgetHostView view = host.createView(getApplicationContext(), id, manager.getAppWidgetInfo(id));
             view.updateAppWidgetSize(null, size[0], size[1], size[0], size[1]);
+            if (placed == null) placed = view;
             all.addView(view, new LinearLayout.LayoutParams((int) (size[0] * dp), (int) (size[1] * dp)));
         }
         setContentView(all);

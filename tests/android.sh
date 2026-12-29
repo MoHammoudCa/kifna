@@ -35,6 +35,9 @@ adb shell appwidget grantbind --package $APP --user 0
 step --es host yes; sleep 4; shot 6-placed
 adb logcat -d | grep "KifnaTest: placed"
 sleep 135; shot 7-undo-over
+adb logcat -d | grep -E " Kifna *:" || true
+adb shell dumpsys jobscheduler | grep -A45 'JOB #u0a[0-9]*/3:.*kifna' | head -60 || true
+date; adb shell date
 tap_refresh() { adb shell am start -n $APP/.PreviewActivity --es tap refresh --es stay yes > /dev/null; }
 curl -s localhost:8787/slow > /dev/null
 tap_refresh; sleep 1; shot 8-checking; adb logcat -d | grep "KifnaTest: tap"

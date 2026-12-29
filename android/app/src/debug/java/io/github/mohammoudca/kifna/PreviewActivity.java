@@ -15,6 +15,9 @@ import android.widget.LinearLayout;
 
 /** Test builds only. Shows the widget in all its sizes and taps it when tests/android.sh asks. */
 public final class PreviewActivity extends Activity {
+    // kept here, because Android only holds on to a host weakly and would stop its updates
+    private AppWidgetHost host;
+
     @Override protected void onCreate(Bundle b) { super.onCreate(b); step(getIntent()); }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); step(i); }
 
@@ -23,7 +26,7 @@ public final class PreviewActivity extends Activity {
         String password = i.getStringExtra("password"), tap = i.getStringExtra("tap");
         if (tap != null) {
             View target = tap.equals("undo") ? findViewById(R.id.undo) : tap.equals("refresh") ? findViewById(R.id.refresh) : described(getWindow().getDecorView(), "Log " + tap);
-            Log.i("KifnaTest", "tap " + tap + " " + (target != null && target.performClick()));
+            Log.i("KifnaTest", "tap " + tap + " " + (target == null ? "not found" : target.getVisibility() != View.VISIBLE ? "hidden" : String.valueOf(target.performClick())));
             if (i.hasExtra("stay")) return;
         }
         new Thread(() -> {
@@ -38,7 +41,7 @@ public final class PreviewActivity extends Activity {
     private void host() {
         float dp = getResources().getDisplayMetrics().density;
         AppWidgetManager manager = AppWidgetManager.getInstance(this);
-        AppWidgetHost host = new AppWidgetHost(getApplicationContext(), 7);
+        host = new AppWidgetHost(getApplicationContext(), 7);
         LinearLayout all = new LinearLayout(this);
         all.setOrientation(LinearLayout.VERTICAL);
         all.setBackgroundColor(0xFF5B7A99);

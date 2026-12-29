@@ -37,7 +37,8 @@ adb logcat -d | grep "KifnaTest: placed"
 sleep 135; shot 7-undo-over
 tap_refresh() { adb shell am start -n $APP/.PreviewActivity --es tap refresh --es stay yes > /dev/null; }
 curl -s localhost:8787/slow > /dev/null
-tap_refresh; sleep 1; shot 8-checking; adb logcat -d | grep -q "tap refresh true" && echo "refresh tapped"
+tap_refresh; sleep 1; shot 8-checking; adb logcat -d | grep "KifnaTest: tap"
+adb logcat -d | grep "tap refresh true" > /dev/null
 for i in 1 2 3 4 5 6 7 8; do sleep 0.7; shot 9-after-$i; done
 kill $SERVER; sleep 5
 tap_refresh; sleep 2; shot 10-no-signal; sleep 5; shot 11-arrow-again

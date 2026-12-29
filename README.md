@@ -35,6 +35,15 @@ You need a GitHub account, a Google account and about 15 minutes.
 
 iOS decides when widgets refresh, so a new mood can take a while to show there. The page is always up to date.
 
+### 4. The Android widget
+The app is in [`android/`](android). GitHub builds it on every change and puts the unsigned file, with pictures from its test, on the `android-build` branch.
+
+1. After changing `src/config.js`, run `npm run faces` and push. In `android/app/build.gradle`, use an `applicationId` of your own.
+2. Take `kifna-unsigned.apk` from the `android-build` branch and sign it with your own key, using `zipalign` and `apksigner` from the Android build tools. Raise `versionCode` for each update.
+3. Open the signed file on the phone and allow the install. Open Kifna, sign in, and tap "Add the widget".
+
+It looks for new moods about every 15 minutes, and right after each tap.
+
 ## Good to know
 - **Lost phone:** change the password in Script Properties. Both phones then ask for the new one.
 - **Changing the script:** paste the new version, then Deploy > Manage deployments > edit > New version. That way the link stays the same.
@@ -46,4 +55,5 @@ npm install
 npm run dev     # open with ?demo for made-up moods
 npm test
 npm run build
+tests/android.sh   # needs an emulator; GitHub runs it for you
 ```

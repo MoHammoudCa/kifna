@@ -26,7 +26,7 @@ public final class PreviewActivity extends Activity {
         if (i.hasExtra("host")) { host(); return; }
         String password = i.getStringExtra("password"), tap = i.getStringExtra("tap");
         if (tap != null) {
-            View target = tap.equals("undo") ? findViewById(R.id.undo) : tap.equals("refresh") ? placed.findViewById(R.id.refresh) : described(getWindow().getDecorView(), "Log " + tap);
+            View target = tap.equals("undo") ? findViewById(R.id.undo) : tap.equals("refresh") ? arrow() : described(getWindow().getDecorView(), "Log " + tap);
             Log.i("KifnaTest", "tap " + tap + " " + (target == null ? "not found" : target.getVisibility() != View.VISIBLE ? "hidden" : String.valueOf(target.performClick())));
             if (i.hasExtra("stay")) return;
         }
@@ -36,6 +36,12 @@ public final class PreviewActivity extends Activity {
             try { Thread.sleep(3000); } catch (InterruptedException e) { return; }
             runOnUiThread(this::render);
         }).start();
+    }
+
+    /** The arrow that shows now: its own, or the one Undo turned into. */
+    private View arrow() {
+        View after = placed.findViewById(R.id.refresh_after);
+        return after != null && after.isShown() ? after : placed.findViewById(R.id.refresh);
     }
 
     /** Places the widget the way a home screen does. */

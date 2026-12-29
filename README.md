@@ -16,10 +16,10 @@ You need a GitHub account, a Google account and about 15 minutes.
 2. Open Extensions > Apps Script. Delete what's there and paste in all of [`google/Code.gs`](google/Code.gs).
 3. Put your two names in `PEOPLE`, near the top, and save.
 4. Next to Run, choose `setup`, then press Run. Google asks for permission. It warns that the app isn't verified, because it's your own script: choose Advanced, then "Go to ...".
-5. Open Project Settings (the gear) > Script Properties > Add script property. Property: `password`. Value: one password the two of you share, 12 characters or more. Save it. Never put it in the code.
+5. Open Project Settings (the gear) > Script Properties > Add script property. Property: `password`. Value: one password the two of you share, 6 characters or more. Save it. Never put it in the code.
 6. Press Deploy > New deployment, and pick Web app as the type. Set "Execute as" to Me and "Who has access" to Anyone, then Deploy. Copy the web app link, which ends in `/exec`.
 
-"Anyone" only means the link can be reached. Without the password, the script answers nothing, so make it a long one.
+"Anyone" only means the link can be reached. Without the password, the script answers nothing. After 10 wrong tries, signing in is paused until the next hour. A longer password is still safer.
 
 ### 2. The page
 1. Fork this repository.

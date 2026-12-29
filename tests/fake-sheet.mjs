@@ -1,7 +1,7 @@
 // google/Code.gs running on a sheet that only exists in memory
 import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
-import { createHash, randomUUID } from 'node:crypto'
+import { createHash, createHmac, randomUUID } from 'node:crypto'
 
 export function fakeSheet() {
   const props = new Map()
@@ -21,7 +21,7 @@ export function fakeSheet() {
     SpreadsheetApp: { flush() {}, getActiveSpreadsheet: () => ({ getSheetByName: () => (grid ? sheet : null), insertSheet: () => { grid = []; return sheet } }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props.get(k) ?? null, setProperty: (k, v) => props.set(k, v), deleteProperty: (k) => props.delete(k) }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
-    Utilities: { DigestAlgorithm: {}, getUuid: randomUUID, computeDigest: (_, t) => [...new Int8Array(createHash('sha256').update(t).digest())] },
+    Utilities: { computeHmacSha256Signature: (v, k) => [...new Int8Array(createHmac('sha256', k).update(v).digest())], DigestAlgorithm: {}, getUuid: randomUUID, computeDigest: (_, t) => [...new Int8Array(createHash('sha256').update(t).digest())] },
     ContentService: { MimeType: {}, createTextOutput: (text) => ({ text, setMimeType() { return this } }) },
   }
   vm.createContext(world)

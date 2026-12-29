@@ -1,7 +1,7 @@
 // Kifna: both moods on an iPhone home screen. Runs in the free Scriptable app.
 //
 // 1. In Scriptable, tap + and paste this whole file. Name it Kifna.
-// 2. Run it once. It asks who you are and for the password, and keeps them in the iPhone's Keychain.
+// 2. Run it once. It asks who you are and for the password. The iPhone's Keychain keeps it signed in.
 // 3. Hold the home screen, add a Scriptable widget (small or medium), then hold the widget,
 //    tap Edit Widget and pick Kifna as the script.
 //
@@ -17,7 +17,7 @@ const MOODS = {
 }
 const TAGS = { call: '📞 Call me', hug: '🤗 Need a hug', quiet: '🤫 Need quiet', out: "🚗 Let's go out", food: '🍟 Bring food' }
 
-const PASSWORD = 'kifna.password'
+const TOKEN = 'kifna.token'
 const WHO = 'kifna.who'
 const INK = new Color('#3A2430')
 const HUSH = new Color('#F3EEF1')
@@ -26,11 +26,11 @@ const folder = files.joinPath(files.documentsDirectory(), 'kifna')
 if (!files.fileExists(folder)) files.createDirectory(folder, true)
 const saved = files.joinPath(folder, 'now.json')
 
-async function ask(who, password) {
+async function ask(body) {
   const req = new Request(SHEET_URL)
   req.method = 'POST'
   req.headers = { 'Content-Type': 'text/plain;charset=utf-8' }
-  req.body = JSON.stringify({ who, password, action: 'now' })
+  req.body = JSON.stringify(body)
   req.timeoutInterval = 20
   const out = await req.loadJSON()
   if (out.error) throw new Error(out.error)
@@ -39,13 +39,13 @@ async function ask(who, password) {
 
 // the last answer is kept for when there's no signal; the times on it are the real ones
 async function load() {
-  if (!Keychain.contains(PASSWORD)) return { problem: 'Open Kifna in Scriptable to sign in' }
+  if (!Keychain.contains(TOKEN)) return { problem: 'Open Kifna in Scriptable to sign in' }
   try {
-    const now = await ask(Keychain.get(WHO), Keychain.get(PASSWORD))
+    const now = await ask({ token: Keychain.get(TOKEN), action: 'now' })
     files.writeString(saved, JSON.stringify(now))
     return now
   } catch (err) {
-    if (['password', 'setup', 'name'].includes(err.message)) return { problem: 'The password was changed. Open Kifna in Scriptable' }
+    if (['signin', 'setup'].includes(err.message)) return { problem: 'The password was changed. Open Kifna in Scriptable' }
     return files.fileExists(saved) ? JSON.parse(files.readString(saved)) : { problem: 'No connection yet' }
   }
 }
@@ -149,7 +149,7 @@ async function draw(now, family) {
 }
 
 async function signIn() {
-  const again = Keychain.contains(PASSWORD)
+  const again = Keychain.contains(TOKEN)
   const names = Object.keys(PEOPLE)
   const box = new Alert()
   box.title = 'Kifna'
@@ -162,13 +162,13 @@ async function signIn() {
   const typed = box.textFieldValue(0).trim()
   const answer = new Alert()
   try {
-    await ask(names[tapped], typed)
-    Keychain.set(PASSWORD, typed)
+    const got = await ask({ who: names[tapped], password: typed, action: 'hello' })
+    Keychain.set(TOKEN, got.token)
     Keychain.set(WHO, names[tapped])
     answer.title = `Connected as ${names[tapped]}`
   } catch (err) {
-    answer.title = err.message === 'password' ? "That password isn't right" : err.message === 'setup' ? 'The script has no password yet' : "Couldn't reach the sheet"
-    answer.message = 'Nothing was changed. Run the script again to retry.'
+    answer.title = err.message === 'password' ? "That password isn't right" : err.message === 'wait' ? 'Too many wrong tries' : err.message === 'setup' ? 'The script has no password yet' : "Couldn't reach the sheet"
+    answer.message = err.message === 'wait' ? 'Signing in opens again at the next full hour.' : 'Nothing was changed. Run the script again to retry.'
   }
   answer.addAction('OK')
   await answer.presentAlert()

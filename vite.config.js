@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 // The page may only run its own code and only talk to Google's script service.
-// The password is kept in the browser, so this limits what a bad package or a slip in the code could do with it.
+// What keeps a phone signed in is kept in the browser, so this limits what a bad package or a slip in the code could do with it.
 // Left out of `npm run dev`, which needs inline scripts to reload.
 const csp = {
   name: 'csp',

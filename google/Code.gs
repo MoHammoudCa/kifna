@@ -6,14 +6,17 @@
  *   2. Put your own two names in PEOPLE.
  *   3. Pick "setup" next to Run, and press Run. Allow it to use the spreadsheet.
  *   4. Project Settings (the gear) > Script Properties > Add script property.
- *      Property: password. Value: one password the two of you share, 12 characters or more. Save.
- *      Anyone can reach the script's address, so a long password is what keeps the moods private.
+ *      Property: password. Value: one password the two of you share, 6 characters or more. Save.
+ *      Longer is safer. After 10 wrong tries, signing in is paused until the next hour.
  *   5. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
  *   6. Copy the web app link into src/config.js and widget/kifna.js.
  *
  * Lost phone? Change the password in Script Properties. Both phones then ask for the new one.
  */
 const PEOPLE = ['Mhmd', 'Rimo']
+
+const SHORTEST = 6
+const TRIES = 10   // wrong passwords allowed per hour
 
 const TAB = 'Moods'
 const HEAD = ['Id', 'Who', 'Mood', 'Tag', 'Note', 'At']
@@ -23,12 +26,47 @@ function setup() {
   // earlier versions had a key per person
   const props = PropertiesService.getScriptProperties()
   PEOPLE.forEach(function (name) { props.deleteProperty('key:' + name) })
-  console.log(password_() ? 'Ready. The password is set.' : 'Now add the password: Project Settings > Script Properties, 12 characters or more.')
+  console.log(password_() ? 'Ready. The password is set.' : 'Now add the password: Project Settings > Script Properties, ' + SHORTEST + ' characters or more.')
 }
 
 function password_() {
   const set = String(PropertiesService.getScriptProperties().getProperty('password') || '').trim()
-  return set.length >= 12 ? set : ''
+  return set.length >= SHORTEST ? set : ''
+}
+
+// What a signed-in phone keeps instead of the password. It's long, so it can't be guessed,
+// each person has their own, and changing the password makes all of them stop working.
+function token_(who, password) {
+  const props = PropertiesService.getScriptProperties()
+  let secret = props.getProperty('secret')
+  if (!secret) {
+    secret = Utilities.getUuid() + Utilities.getUuid()
+    props.setProperty('secret', secret)
+  }
+  return Utilities.computeHmacSha256Signature(who + '\n' + password, secret).map(function (b) {
+    return ('0' + ((b + 256) % 256).toString(16)).slice(-2)
+  }).join('')
+}
+
+// The only place the password is checked. Wrong tries are counted for everyone together.
+function signIn_(req, password) {
+  const lock = LockService.getScriptLock()
+  lock.waitLock(25000)
+  try {
+    const props = PropertiesService.getScriptProperties()
+    const hour = Math.floor(Date.now() / 36e5)
+    const seen = JSON.parse(props.getProperty('wrong') || '{}')
+    const wrong = seen.hour === hour ? seen.count : 0
+    if (wrong >= TRIES) return { error: 'wait' }
+    if (String(req.password || '').trim() !== password) {
+      props.setProperty('wrong', JSON.stringify({ hour: hour, count: wrong + 1 }))
+      return { error: 'password' }
+    }
+    if (PEOPLE.indexOf(req.who) < 0) return { error: 'name' }
+    return { ok: true, who: req.who, token: token_(req.who, password) }
+  } finally {
+    lock.releaseLock()
+  }
 }
 
 function doGet() {
@@ -40,11 +78,10 @@ function doPost(e) {
   try {
     const req = JSON.parse(e.postData.contents)
     const password = password_()
-    const who = req.who
+    const who = password && req.token && PEOPLE.filter(function (name) { return token_(name, password) === req.token })[0]
     if (!password) out = { error: 'setup' }
-    else if (String(req.password || '').trim() !== password) out = { error: 'password' }
-    else if (PEOPLE.indexOf(who) < 0) out = { error: 'name' }
-    else if (req.action === 'hello') out = { ok: true, who: who }
+    else if (req.action === 'hello') out = signIn_(req, password)
+    else if (!who) out = { error: 'signin' }
     else if (req.action === 'now') out = { ok: true, who: who, latest: latest_(rows_()) }
     else if (req.action === 'pull') out = pull_(who, req)
     else if (req.action === 'push') out = push_(who, req.ops || [])

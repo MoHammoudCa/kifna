@@ -3,7 +3,7 @@ import { fakeSheet } from './fake-sheet.mjs'
 import { createStore, latestOf } from '../src/store.js'
 
 const sheet = fakeSheet()
-const password = 'ka3ke w zaatar'
+const password = 'sahlab'
 sheet.props.set('password', password)
 sheet.setup()
 
@@ -35,6 +35,8 @@ await rimo.store.save({ ...entry, tag: 'food' })
 await mhmd.store.sync()
 assert.equal(mhmd.sees('Rimo'), 'hungry')
 assert.equal(mhmd.store.state().entries[0].tag, 'food')
+
+assert.ok(![...mhmd.kept.values()].join().includes(password), "the password isn't kept on the phone")
 
 // airplane mode, and the app closed before the signal is back
 mhmd.online = false

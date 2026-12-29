@@ -3,7 +3,7 @@
 // A mood is saved here first and sent right after, so logging works without signal.
 // The sheet is the truth: whatever it answers replaces the copy here, then the waiting changes go back on top.
 
-const PASSWORD = 'kifna.password'
+const TOKEN = 'kifna.token'
 const CACHE = 'kifna.cache'
 export const DAY = 864e5
 
@@ -19,8 +19,8 @@ export function createStore({ post, storage, onChange }) {
   const read = (k) => { try { return storage.getItem(k) } catch { return null } }
   const write = (k, v) => { try { v === null ? storage.removeItem(k) : storage.setItem(k, v) } catch { /* private mode: carry on from memory */ } }
 
-  let password = read(PASSWORD)
-  write('kifna.key', null) // from when each person had a key
+  let token = read(TOKEN)
+  for (const old of ['kifna.key', 'kifna.password']) write(old, null) // from earlier ways to sign in
   let who = null
   let entries = []
   let queue = []
@@ -31,10 +31,10 @@ export function createStore({ post, storage, onChange }) {
     if (saved) ({ who, entries, queue } = saved)
   } catch { /* a broken copy is filled again from the sheet */ }
 
-  const state = () => ({ connected: !!(password && who), who, entries: applyQueue(entries, queue), waiting: queue.length, status })
+  const state = () => ({ connected: !!(token && who), who, entries: applyQueue(entries, queue), waiting: queue.length, status })
   const publish = (next) => {
     if (next) status = next
-    if (password) write(CACHE, JSON.stringify({ who, entries, queue }))
+    if (token) write(CACHE, JSON.stringify({ who, entries, queue }))
     onChange(state())
   }
 
@@ -46,14 +46,14 @@ export function createStore({ post, storage, onChange }) {
   }
 
   const guard = async (work) => {
-    if (!password) return
+    if (!token) return
     try {
       await work()
     } catch (err) {
-      if (['password', 'setup', 'name'].includes(err.message)) {
-        password = null
-        write(PASSWORD, null)
-        publish('password')
+      if (['signin', 'setup'].includes(err.message)) {
+        token = null
+        write(TOKEN, null)
+        publish('signin')
       } else publish('offline')
     }
   }
@@ -61,7 +61,7 @@ export function createStore({ post, storage, onChange }) {
   async function send() {
     if (!queue.length) return
     const sending = queue.slice(0, 200)
-    const answer = await post({ password, who, action: 'push', ops: sending })
+    const answer = await post({ token, action: 'push', ops: sending })
     const refused = new Set(answer.refused)
     entries = applyQueue(entries, sending.filter((op) => !refused.has(op.entry?.id || op.id)))
     queue = queue.filter((op) => !sending.includes(op))
@@ -69,7 +69,7 @@ export function createStore({ post, storage, onChange }) {
   }
 
   async function pull(from, to) {
-    const got = await post({ password, who, action: 'pull', from, to })
+    const got = await post({ token, action: 'pull', from, to })
     const kept = entries.filter((e) => e.at < from || e.at >= to)
     const latest = Object.values(got.latest).filter((e) => e.at < from || e.at >= to)
     // a mood deleted on the other phone can't linger as the latest one
@@ -97,26 +97,27 @@ export function createStore({ post, storage, onChange }) {
       return store.sync()
     },
     async connect(name, typed) {
-      await post({ password: typed, who: name, action: 'hello' })
+      // the password itself isn't kept on the phone, only what the script gives back for it
+      const got = await post({ password: typed, who: name, action: 'hello' })
       // another person on this phone starts fresh
       if (who && who !== name) { entries = []; queue = [] }
-      password = typed
+      token = got.token
       who = name
-      write(PASSWORD, password)
+      write(TOKEN, token)
       publish('ok')
       await store.sync()
     },
     disconnect() {
-      password = who = null
+      token = who = null
       entries = []
       queue = []
-      write(PASSWORD, null)
+      write(TOKEN, null)
       write(CACHE, null)
       onChange(state())
     },
     everything: () => inLine(async () => {
       await send()
-      return (await post({ password, who, action: 'pull', from: 0, to: Date.now() + DAY })).entries
+      return (await post({ token, action: 'pull', from: 0, to: Date.now() + DAY })).entries
     }),
   }
   return store

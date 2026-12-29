@@ -10,7 +10,7 @@ const tagOf = (id) => tags.find((t) => t.id === id)
 const personOf = (name) => people.find((p) => p.name === name) || people[0]
 
 const memory = () => {
-  const kept = new Map([['kifna.password', 'demo'], ['kifna.cache', JSON.stringify({ who: people[0].name, entries: [], queue: [] })]])
+  const kept = new Map([['kifna.token', 'demo'], ['kifna.cache', JSON.stringify({ who: people[0].name, entries: [], queue: [] })]])
   return { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: (k) => kept.delete(k) }
 }
 
@@ -48,7 +48,7 @@ export default function App() {
   }, [])
 
   if (!demo && !sheetUrl) return <NotReady />
-  if (!state.connected) return <Connect lost={state.status === 'password'} />
+  if (!state.connected) return <Connect lost={state.status === 'signin'} />
   if (!state.who) return <main className="plain"><p>{state.status === 'offline' ? "Can't reach the sheet. It will try again by itself." : 'Opening…'}</p></main>
 
   const other = people.find((p) => p.name !== state.who).name
@@ -238,7 +238,8 @@ function Settings({ state }) {
 
 const signInErrors = {
   password: "That password isn't right.",
-  setup: "The script has no password yet, or it's shorter than 12 characters. Add it in Script Properties.",
+  wait: 'Too many wrong tries. Signing in opens again at the next full hour.',
+  setup: "The script has no password yet, or it's shorter than 6 characters. Add it in Script Properties.",
   name: "The script doesn't know that name. It has to match PEOPLE in the script.",
 }
 

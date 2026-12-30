@@ -54,6 +54,7 @@ It looks for new moods about every 15 minutes, and right after each tap.
 npm install
 npm run dev     # open with ?demo for made-up moods
 npm test
+npm run test:pages   # builds the site and uses it in Chrome, with a pretend sheet
 npm run build
 tests/android.sh   # needs an emulator; GitHub runs it for you
 ```

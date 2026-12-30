@@ -49,7 +49,7 @@ export const moods = [
   { id: 'nervous', word: 'Nervous', tint: '#D6E4C9', group: 'Rough day' },
   { id: 'annoyed', word: 'Annoyed', tint: '#F7B5AE', group: 'Rough day' },
   { id: 'irritable', word: 'Irritable', tint: '#F2C2A6', group: 'Rough day' },
-  { id: 'angry', word: 'Angry', tint: '#F39A90', group: 'Rough day' },
+  { id: 'angry', word: 'Angry', tint: '#FFAEA0', group: 'Rough day' },
 ]
 
 export const tags = [

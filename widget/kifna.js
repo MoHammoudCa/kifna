@@ -18,7 +18,7 @@ const MOODS = {
   bored: ['Bored', '#C9E4E1'], drained: ['Drained', '#CFCBC6'], headache: ['Headache', '#E9C7CF'], cold: ['Cold', '#BDE8F5'],
   sick: ['Sick', '#CFE6B8'], low: ['Low', '#BFDDF0'], lonely: ['Lonely', '#C3C8E6'], disappointed: ['Disappointed', '#C5CEDA'],
   stressed: ['Stressed', '#FFCDB0'], overwhelmed: ['Overwhelmed', '#D3C4EE'], nervous: ['Nervous', '#D6E4C9'], annoyed: ['Annoyed', '#F7B5AE'],
-  irritable: ['Irritable', '#F2C2A6'], angry: ['Angry', '#F39A90'],
+  irritable: ['Irritable', '#F2C2A6'], angry: ['Angry', '#FFAEA0'],
 }
 const TAGS = { call: '📞 Call me', hug: '🤗 Need a hug', quiet: '🤫 Need quiet', out: "🚗 Let's go out", food: '🍟 Bring food' }
 

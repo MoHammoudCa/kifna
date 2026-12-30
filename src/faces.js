@@ -1,4 +1,6 @@
 // Draws a person in a mood, as SVG text. Used by scripts/make-faces.mjs, which saves the pictures.
+import { more as added } from './more-faces.js'
+
 const INK = '#3A2430'
 
 const line = (d, color = INK, width = 2.4) =>
@@ -50,8 +52,12 @@ const drawn = {
   sick: ['half', 'wavy', null, line('M56 70L76 62', '#fff', 5) + line('M57 69.6L68 65.2', '#D8453E', 2)],
 }
 
+const parts = (list) => list.map(([kind, ...v]) =>
+  kind === 'l' ? line(...v) : kind === 's' ? shape(...v) : `<ellipse cx="${v[0]}" cy="${v[1]}" rx="${v[2]}" ry="${v[4]}" fill="${v[3]}"/>`).join('')
+
 export function face(moodId, tint, look) {
-  const [eye, mouth, brows, more = ''] = drawn[moodId]
+  const extra = added[moodId]
+  const [eye, mouth, brows, more = ''] = extra ? [extra.eyes, extra.mouth, extra.brows, parts(extra.extra)] : drawn[moodId]
   const girl = look.style === 'girl'
   const has = (x) => look.extras.includes(x)
   let s = `<circle cx="50" cy="50" r="48" fill="${tint}"/>`
@@ -61,16 +67,16 @@ export function face(moodId, tint, look) {
   if (has('necklace')) s += line('M38 80Q50 95 62 80', '#D9A321', 2.4)
   s += `<circle cx="50" cy="54" r="27" fill="${look.skin}"/>`
   if (has('beard')) s += shape('M23.4 58Q27 81 50 81Q73 81 76.6 58Q73 66 64 63Q50 58 36 63Q27 66 23.4 58Z', look.hair) + '<ellipse cx="50" cy="69" rx="13" ry="7" fill="' + look.skin + '"/>'
-  const cheek = moodId === 'sick' ? '#A9C77B' : '#F4A3A0'
+  const cheek = extra?.cheek || (moodId === 'sick' ? '#A9C77B' : '#F4A3A0')
   s += [32, 68].map((x) => `<ellipse cx="${x}" cy="64" rx="4.5" ry="3" fill="${cheek}"/>`).join('')
   s += girl
     ? shape('M22 54Q20 22 50 22Q80 22 78 54Q73 44 62 33Q46 44 22 54Z', look.hair)
     : shape('M22 52Q16 18 46 17Q52 11 60 17Q84 20 78 52Q76 42 70 37Q54 42 38 34Q28 40 22 52Z', look.hair)
   if (has('bow')) s += '<g transform="translate(73 28) rotate(20)"><path d="M0 0L-9 -6V6ZM0 0L9 -6V6Z" fill="#F0709A"/><circle r="2.8" fill="#C93F6E"/></g>'
-  s += eyes[eye](look)
-  if (girl && !['heart', 'star'].includes(eye)) s += line('M35.5 53.5l-3.4 -1.4M64.5 53.5l3.4 -1.4', INK, 1.6)
+  s += typeof eye === 'string' ? eyes[eye](look) : parts(eye)
+  if (girl && extra?.lashes !== false && !['heart', 'star'].includes(eye)) s += line('M35.5 53.5l-3.4 -1.4M64.5 53.5l3.4 -1.4', INK, 1.6)
   if (brows && !(girl && ['good', 'okay', 'hungry'].includes(moodId))) s += line(`M35 ${brows[0]}L44 ${brows[1]}M65 ${brows[0]}L56 ${brows[1]}`, look.hair, 2.2)
   if (has('glasses')) s += '<g fill="none" stroke="#3A2430" stroke-width="1.8"><circle cx="40" cy="55" r="8.4"/><circle cx="60" cy="55" r="8.4"/><path d="M48.4 54q1.6 -1.4 3.2 0"/></g>'
-  s += mouths[mouth] + more
+  s += (typeof mouth === 'string' ? mouths[mouth] : parts(mouth)) + more
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${s}</svg>`
 }

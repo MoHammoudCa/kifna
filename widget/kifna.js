@@ -11,9 +11,14 @@ const SHEET_URL = 'https://script.google.com/macros/s/AKfycbxwmyhTxrioW0e2YJ08vp
 const PAGE = 'https://mohammoudca.github.io/kifna/'
 const PEOPLE = { Mhmd: 'mhmd', Rimo: 'rimo' }
 const MOODS = {
-  great: ['Great', '#FFE08A'], good: ['Good', '#CDEBC5'], okay: ['Okay', '#E3E0DA'], loved: ['Loved', '#FFC9D6'],
-  hungry: ['Hungry', '#FFD3A3'], sleepy: ['Sleepy', '#CBD5F7'], tired: ['Tired', '#D9D0E8'], bored: ['Bored', '#C9E4E1'],
-  stressed: ['Stressed', '#FFCDB0'], annoyed: ['Annoyed', '#F7B5AE'], low: ['Low', '#BFDDF0'], sick: ['Sick', '#CFE6B8'],
+  great: ['Great', '#FFE08A'], good: ['Good', '#CDEBC5'], okay: ['Okay', '#E3E0DA'], excited: ['Excited', '#FFD76B'],
+  proud: ['Proud', '#B9DDF5'], motivated: ['Motivated', '#FFBE8A'], energetic: ['Energetic', '#FFF0A0'], silly: ['Silly', '#E7F08F'],
+  loved: ['Loved', '#FFC9D6'], missing: ['Missing you', '#F9CFE8'], clingy: ['Clingy', '#EBCFB4'], jealous: ['Jealous', '#BFE0B0'],
+  busy: ['Busy', '#CBD8DD'], hungry: ['Hungry', '#FFD3A3'], sleepy: ['Sleepy', '#CBD5F7'], tired: ['Tired', '#D9D0E8'],
+  bored: ['Bored', '#C9E4E1'], drained: ['Drained', '#CFCBC6'], headache: ['Headache', '#E9C7CF'], cold: ['Cold', '#BDE8F5'],
+  sick: ['Sick', '#CFE6B8'], low: ['Low', '#BFDDF0'], lonely: ['Lonely', '#C3C8E6'], disappointed: ['Disappointed', '#C5CEDA'],
+  stressed: ['Stressed', '#FFCDB0'], overwhelmed: ['Overwhelmed', '#D3C4EE'], nervous: ['Nervous', '#D6E4C9'], annoyed: ['Annoyed', '#F7B5AE'],
+  irritable: ['Irritable', '#F2C2A6'], angry: ['Angry', '#F39A90'],
 }
 const TAGS = { call: '📞 Call me', hug: '🤗 Need a hug', quiet: '🤫 Need quiet', out: "🚗 Let's go out", food: '🍟 Bring food' }
 

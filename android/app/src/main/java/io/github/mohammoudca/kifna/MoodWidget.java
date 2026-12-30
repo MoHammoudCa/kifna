@@ -186,7 +186,7 @@ public final class MoodWidget extends AppWidgetProvider {
         int rows = size == Size.TWO_ROWS ? 2 : size == Size.ONE_ROW ? 1 : 0;
         v.setViewVisibility(R.id.row1, rows > 0 ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.row2, rows > 1 ? View.VISIBLE : View.GONE);
-        List<Integer> shown = rows == 2 ? all(config.moods) : mostUsed(config.moods, moods);
+        List<Integer> shown = mostUsed(config.moods, moods, rows * 6);
         for (int i = 0; i < rows * 6; i++) {
             v.setViewVisibility(FACES[i], i < shown.size() ? View.VISIBLE : View.INVISIBLE);
             if (i >= shown.size()) continue;
@@ -205,24 +205,21 @@ public final class MoodWidget extends AppWidgetProvider {
         return PendingIntent.getBroadcast(c, number, intent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
-    private static List<Integer> all(JSONArray moods) {
+    /** The ones you use most, as many as fit, kept in their usual order so they don't jump around. */
+    private static List<Integer> mostUsed(JSONArray list, Moods moods, int room) {
         List<Integer> out = new ArrayList<>();
-        for (int i = 0; i < Math.min(moods.length(), FACES.length); i++) out.add(i);
-        return out;
-    }
-
-    /** The six you use most, kept in their usual order so they don't jump around. */
-    private static List<Integer> mostUsed(JSONArray list, Moods moods) {
-        List<Integer> out = all(list);
+        for (int i = 0; i < list.length(); i++) out.add(i);
         out.sort((a, b) -> score(list, moods, b) - score(list, moods, a));
-        out = new ArrayList<>(out.subList(0, Math.min(6, out.size())));
+        out = new ArrayList<>(out.subList(0, Math.min(room, out.size())));
         out.sort(null);
         return out;
     }
 
+    // until you have logged a few, the common moods come first
     private static int score(JSONArray list, Moods moods, int i) {
-        String id = list.optJSONObject(i).optString("id");
-        return moods.timesUsed(id) * 2 + (" great good hungry sleepy tired stressed ".contains(" " + id + " ") ? 1 : 0);
+        String id = " " + list.optJSONObject(i).optString("id") + " ";
+        int start = " great good hungry sleepy tired stressed ".contains(id) ? 2 : " okay loved bored annoyed low excited ".contains(id) ? 1 : 0;
+        return moods.timesUsed(id.trim()) * 3 + start;
     }
 
     private static boolean old(JSONObject entry) { return System.currentTimeMillis() - entry.optLong("at") > OLD; }

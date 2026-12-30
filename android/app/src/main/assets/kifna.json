@@ -5,64 +5,184 @@
   {
    "id": "great",
    "word": "Great",
-   "tint": "#FFE08A"
+   "tint": "#FFE08A",
+   "group": "Feeling good"
   },
   {
    "id": "good",
    "word": "Good",
-   "tint": "#CDEBC5"
+   "tint": "#CDEBC5",
+   "group": "Feeling good"
   },
   {
    "id": "okay",
    "word": "Okay",
-   "tint": "#E3E0DA"
+   "tint": "#E3E0DA",
+   "group": "Feeling good"
+  },
+  {
+   "id": "excited",
+   "word": "Excited",
+   "tint": "#FFD76B",
+   "group": "Feeling good"
+  },
+  {
+   "id": "proud",
+   "word": "Proud",
+   "tint": "#B9DDF5",
+   "group": "Feeling good"
+  },
+  {
+   "id": "motivated",
+   "word": "Motivated",
+   "tint": "#FFBE8A",
+   "group": "Feeling good"
+  },
+  {
+   "id": "energetic",
+   "word": "Energetic",
+   "tint": "#FFF0A0",
+   "group": "Feeling good"
+  },
+  {
+   "id": "silly",
+   "word": "Silly",
+   "tint": "#E7F08F",
+   "group": "Feeling good"
   },
   {
    "id": "loved",
    "word": "Loved",
-   "tint": "#FFC9D6"
+   "tint": "#FFC9D6",
+   "group": "Us"
+  },
+  {
+   "id": "missing",
+   "word": "Missing you",
+   "tint": "#F9CFE8",
+   "group": "Us"
+  },
+  {
+   "id": "clingy",
+   "word": "Clingy",
+   "tint": "#EBCFB4",
+   "group": "Us"
+  },
+  {
+   "id": "jealous",
+   "word": "Jealous",
+   "tint": "#BFE0B0",
+   "group": "Us"
+  },
+  {
+   "id": "busy",
+   "word": "Busy",
+   "tint": "#CBD8DD",
+   "group": "Us"
   },
   {
    "id": "hungry",
    "word": "Hungry",
    "tint": "#FFD3A3",
+   "group": "Body",
    "out": true
   },
   {
    "id": "sleepy",
    "word": "Sleepy",
-   "tint": "#CBD5F7"
+   "tint": "#CBD5F7",
+   "group": "Body"
   },
   {
    "id": "tired",
    "word": "Tired",
-   "tint": "#D9D0E8"
+   "tint": "#D9D0E8",
+   "group": "Body"
   },
   {
    "id": "bored",
    "word": "Bored",
    "tint": "#C9E4E1",
+   "group": "Body",
    "out": true
   },
   {
-   "id": "stressed",
-   "word": "Stressed",
-   "tint": "#FFCDB0"
+   "id": "drained",
+   "word": "Drained",
+   "tint": "#CFCBC6",
+   "group": "Body"
   },
   {
-   "id": "annoyed",
-   "word": "Annoyed",
-   "tint": "#F7B5AE"
+   "id": "headache",
+   "word": "Headache",
+   "tint": "#E9C7CF",
+   "group": "Body"
   },
   {
-   "id": "low",
-   "word": "Low",
-   "tint": "#BFDDF0"
+   "id": "cold",
+   "word": "Cold",
+   "tint": "#BDE8F5",
+   "group": "Body"
   },
   {
    "id": "sick",
    "word": "Sick",
-   "tint": "#CFE6B8"
+   "tint": "#CFE6B8",
+   "group": "Body"
+  },
+  {
+   "id": "low",
+   "word": "Low",
+   "tint": "#BFDDF0",
+   "group": "Rough day"
+  },
+  {
+   "id": "lonely",
+   "word": "Lonely",
+   "tint": "#C3C8E6",
+   "group": "Rough day"
+  },
+  {
+   "id": "disappointed",
+   "word": "Disappointed",
+   "tint": "#C5CEDA",
+   "group": "Rough day"
+  },
+  {
+   "id": "stressed",
+   "word": "Stressed",
+   "tint": "#FFCDB0",
+   "group": "Rough day"
+  },
+  {
+   "id": "overwhelmed",
+   "word": "Overwhelmed",
+   "tint": "#D3C4EE",
+   "group": "Rough day"
+  },
+  {
+   "id": "nervous",
+   "word": "Nervous",
+   "tint": "#D6E4C9",
+   "group": "Rough day"
+  },
+  {
+   "id": "annoyed",
+   "word": "Annoyed",
+   "tint": "#F7B5AE",
+   "group": "Rough day"
+  },
+  {
+   "id": "irritable",
+   "word": "Irritable",
+   "tint": "#F2C2A6",
+   "group": "Rough day"
+  },
+  {
+   "id": "angry",
+   "word": "Angry",
+   "tint": "#F39A90",
+   "group": "Rough day"
   }
  ],
  "tags": [

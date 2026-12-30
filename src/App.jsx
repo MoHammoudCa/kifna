@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { moods, people, pickerUrl, sheetUrl, tags } from './config.js'
-import { createStore, latestOf, talkTo } from './store.js'
+import { createStore, DAY, latestOf, talkTo } from './store.js'
 import { demoPost } from './demo.js'
 import { ago, clock, isOld } from './when.js'
 
@@ -33,7 +33,7 @@ export default function App() {
 
   useEffect(() => {
     listen = setState
-    store.sync()
+    store.sync(Date.now() - 30 * DAY) // a month, to know the usual moods
     const look = () => document.visibilityState === 'visible' && store.sync()
     const timers = [setInterval(look, 15000), setInterval(() => tick((n) => n + 1), 30000)]
     document.addEventListener('visibilitychange', look)
@@ -66,6 +66,14 @@ export default function App() {
   )
 }
 
+// the four moods this person logs most, so the common ones need no scrolling
+function usualOf(entries, who) {
+  const used = {}
+  for (const e of entries) if (e.who === who) used[e.mood] = (used[e.mood] || 0) + 1
+  const top = moods.filter((m) => used[m.id]).sort((a, b) => used[b.id] - used[a.id]).slice(0, 4)
+  return moods.filter((m) => top.includes(m)) // always in the same order, so they don't jump around
+}
+
 function Now({ state, other }) {
   const theirs = latestOf(state.entries, other)
   const mine = latestOf(state.entries, state.who)
@@ -88,6 +96,9 @@ function Now({ state, other }) {
     top.current?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }
   const logged = mine && mine.id === fresh ? mine : null
+  const usual = usualOf(state.entries, state.who)
+  const groups = [...new Set(moods.map((m) => m.group))].map((title) => [title, moods.filter((m) => m.group === title)])
+  if (usual.length === 4) groups.unshift(['Your usual', usual])
 
   return (
     <main>
@@ -110,12 +121,19 @@ function Now({ state, other }) {
           </div>
         </div>
         {logged && <Extra key={logged.id} entry={logged} onDone={() => setFresh(null)} />}
-        <div className="grid" role="group" aria-label="Log your mood">
-          {moods.map((m) => (
-            <button key={m.id} onClick={() => log(m.id)}>
-              <Face who={state.who} mood={m.id} size={72} />
-              <span>{m.word}</span>
-            </button>
+        <div role="group" aria-label="Log your mood">
+          {groups.map(([title, list]) => (
+            <div key={title}>
+              <h3>{title}</h3>
+              <div className="grid" role="group" aria-label={title}>
+                {list.map((m) => (
+                  <button key={m.id} onClick={() => log(m.id)}>
+                    <Face who={state.who} mood={m.id} size={72} />
+                    <span>{m.word}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
       </section>

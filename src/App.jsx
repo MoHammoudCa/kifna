@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { moods, people, pickerUrl, sheetUrl, tags } from './config.js'
+import { storage } from './keep.js'
 import { createStore, DAY, latestOf, talkTo } from './store.js'
 import { demoPost } from './demo.js'
 import { ago, clock, isOld } from './when.js'
@@ -17,7 +18,7 @@ const memory = () => {
 let listen = () => {}
 const store = createStore({
   post: demo ? demoPost() : talkTo(sheetUrl),
-  storage: demo ? memory() : localStorage,
+  storage: demo ? memory() : storage,
   onChange: (s) => listen(s),
 })
 
@@ -261,6 +262,9 @@ const signInErrors = {
   name: "The script doesn't know that name. It has to match PEOPLE in the script.",
 }
 
+// a page opened inside another Android app, which often forgets the sign-in when it closes
+const insideApp = /; wv\)/.test(navigator.userAgent)
+
 function Connect({ lost }) {
   const [name, setName] = useState('')
   const [password, setPassword] = useState('')
@@ -292,11 +296,13 @@ function Connect({ lost }) {
         ))}
       </div>
       <form onSubmit={submit}>
-        <input type="password" value={password} onChange={(e) => { setPassword(e.target.value); setError('') }} aria-label="Password" aria-describedby="sign-in-error" placeholder="The password you share" autoComplete="current-password" />
+        {/* not shown: tells the phone's password manager whose password to save and fill in */}
+        <input type="text" name="username" autoComplete="username" value={name} readOnly hidden />
+        <input type="password" name="password" value={password} onChange={(e) => { setPassword(e.target.value); setError('') }} aria-label="Password" aria-describedby="sign-in-error" placeholder="The password you share" autoComplete="current-password" />
         <p id="sign-in-error" className="error" aria-live="polite">{error}</p>
         <button className="solid" disabled={busy}>{busy ? 'Checking…' : 'Open Kifna'}</button>
       </form>
-      <p className="soft">You only do this once per phone.</p>
+      <p className="soft">{insideApp ? 'This window may forget you when it closes. Open Kifna in your browser and you only do this once.' : 'You only do this once per phone.'}</p>
     </main>
   )
 }

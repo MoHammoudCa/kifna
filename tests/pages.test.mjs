@@ -59,6 +59,31 @@ await run(site, {
     await one.getByRole('button', { name: 'Now' }).tap()
     await one.getByText('You: hungry').waitFor()
   },
+  'stays signed in after closing, even when other sites filled the storage': async () => {
+    const full = await site.phone()
+    await full.goto(site.site)
+    await full.evaluate(() => {
+      for (let n = 4e6, i = 0; n >= 1; i++) try { localStorage.setItem('other' + i, 'x'.repeat(n)) } catch { n = Math.floor(n / 2) }
+    })
+    await signIn(full, me, password)
+    await full.getByText('You: hungry').waitFor()
+    await until('the sign-in is saved', () => full.evaluate(() => new Promise((ok) => {
+      const open = indexedDB.open('kifna', 1)
+      open.onsuccess = () => {
+        const all = open.result.transaction('kept').objectStore('kept').getAllKeys()
+        all.onsuccess = () => { open.result.close(); ok(all.result.length === 2) }
+      }
+    })))
+    const again = await full.context().newPage()
+    await full.close()
+    await again.goto(site.site)
+    await again.getByText('You: hungry').waitFor({ timeout: 8000 })
+    await again.getByRole('button', { name: 'Settings' }).tap()
+    again.once('dialog', (d) => d.accept())
+    await again.getByRole('button', { name: /sign out/i }).tap()
+    await again.reload()
+    await again.getByText('Who are you?').waitFor({ timeout: 8000 })
+  },
   'the demo opens': async () => {
     const guest = await site.phone()
     await guest.goto(site.site + '?demo')
